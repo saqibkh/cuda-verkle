@@ -58,13 +58,14 @@ jobs:
 
       # The seven suites without the "gpu" label run on the host only.
       - name: Host suites
-        run: vgpu run ctest --test-dir build --output-on-failure -LE gpu
+        run: ctest --test-dir build --output-on-failure -LE gpu
 
       # TestMSMGPU returns 77 when it finds no CUDA device and ctest counts
       # that as a skip, not a failure. Here a skip is an error: the log must
       # not contain the skip message and must contain a GPU/CPU comparison.
       - name: GPU MSM test
         run: |
+          set -euo pipefail
           vgpu run ctest --test-dir build -L gpu -V | tee "$RUNNER_TEMP/gpu-test.log"
           if grep -Eq 'SKIP: no CUDA device|\*\*\*Skipped' "$RUNNER_TEMP/gpu-test.log"; then
             echo "::error::TestMSMGPU was skipped instead of run"
